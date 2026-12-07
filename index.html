@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b33"><meta name="description" content="MyVault personal digital document vault">
+  <title>MyVault — Personal Digital Vault</title>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand"><span class="brand-mark">◆</span><span>MyVault</span></div>
+      <p class="eyebrow" data-i18n="privateVault">PERSONAL DIGITAL VAULT</p>
+      <h1 data-i18n="welcome">Your documents, always within reach.</h1>
+      <p class="muted" data-i18n="welcomeSub">A private place for the documents that matter.</p>
+      <div class="tabs"><button class="tab active" id="loginTab" data-i18n="signIn">Sign in</button><button class="tab" id="signupTab" data-i18n="createAccount">Create account</button></div>
+      <form id="authForm">
+        <label data-i18n="email">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label data-i18n="password">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+        <button class="btn primary full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <p class="tiny muted" data-i18n="authHint">Your account is private. Never share your password or verification codes.</p>
+      <p id="authMessage" class="notice" role="status"></p>
+    </section>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">◆</span><span>MyVault</span></div>
+      <div class="side-label" data-i18n="workspace">WORKSPACE</div>
+      <button class="nav-item active" data-page="dashboard"><span>▦</span><span data-i18n="dashboard">Dashboard</span></button>
+      <button class="nav-item" data-page="documents"><span>▤</span><span data-i18n="allDocuments">All documents</span></button>
+      <button class="nav-item" data-page="favorites"><span>☆</span><span data-i18n="favorites">Favorites</span></button>
+      <button class="nav-item" data-page="categories"><span>▧</span><span data-i18n="categories">Categories</span></button>
+      <button class="nav-item" data-page="trash"><span>♲</span><span data-i18n="recycleBin">Recycle bin</span></button>
+      <div class="side-spacer"></div>
+      <button class="nav-item" data-page="settings"><span>⚙</span><span data-i18n="settings">Settings</span></button>
+      <div class="user-mini"><div class="avatar">M</div><div class="user-meta"><strong id="userEmail">My account</strong><small data-i18n="privateAccount">Private account</small></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Menu">☰</button>
+        <div><div class="eyebrow" data-i18n="personalSpace">PERSONAL SPACE</div><strong id="pageTitle">Dashboard</strong></div>
+        <div class="top-actions">
+          <div class="searchbox"><span>⌕</span><input id="globalSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Search documents..." type="search"></div>
+          <button class="icon-btn" id="langBtn" title="Language">EN</button>
+          <button class="icon-btn" id="themeBtn" title="Theme">☾</button>
+          <button class="btn primary" id="uploadTop">＋ <span data-i18n="upload">Upload</span></button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="hero">
+          <div><div class="eyebrow light" data-i18n="yourPrivateSpace">YOUR PRIVATE SPACE</div><h1 data-i18n="dashboardWelcome">Everything important. In one secure place.</h1><p data-i18n="dashboardSub">Keep your essential documents organised and ready whenever you need them.</p></div>
+          <div class="hero-art">◆<span>▤</span></div>
+        </div>
+        <div class="stats">
+          <article class="stat-card"><div class="stat-icon blue">▤</div><div><span data-i18n="totalDocuments">Total documents</span><strong id="statDocs">0</strong></div></article>
+          <article class="stat-card"><div class="stat-icon violet">▧</div><div><span data-i18n="categories">Categories</span><strong id="statCats">0</strong></div></article>
+          <article class="stat-card"><div class="stat-icon amber">☆</div><div><span data-i18n="favorites">Favorites</span><strong id="statFavs">0</strong></div></article>
+          <article class="stat-card"><div class="stat-icon green">☁</div><div><span data-i18n="storage">Cloud storage</span><strong class="small-stat" id="storageStatus">Connected</strong></div></article>
+        </div>
+        <div class="section-head"><div><h2 data-i18n="recentDocuments">Recent documents</h2><p data-i18n="recentSub">Your latest additions</p></div><button class="text-btn" data-goto="documents" data-i18n="viewAll">View all →</button></div>
+        <div id="recentGrid" class="doc-grid"></div>
+        <div class="section-head"><div><h2 data-i18n="expiryReminders">Expiry reminders</h2><p data-i18n="expirySub">Documents with an upcoming expiry date</p></div></div>
+        <div id="expiryGrid" class="doc-grid"></div>
+        <div class="section-head"><div><h2 data-i18n="quickCategories">Quick categories</h2><p data-i18n="quickSub">Jump straight to a collection</p></div><button class="text-btn" data-goto="categories" data-i18n="manage">Manage →</button></div>
+        <div id="quickCats" class="category-grid"></div>
+      </section>
+
+      <section class="page" id="page-documents">
+        <div class="section-head page-heading"><div><h1 data-i18n="allDocuments">All documents</h1><p data-i18n="allDocsSub">Browse, search and manage your private files.</p></div><button class="btn primary" id="uploadDocs">＋ <span data-i18n="addDocument">Add document</span></button></div>
+        <div class="filter-row"><select id="categoryFilter"><option value="">All categories</option></select><select id="sortFilter"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></div>
+        <div id="documentsGrid" class="doc-grid"></div>
+      </section>
+
+      <section class="page" id="page-favorites">
+        <div class="section-head page-heading"><div><h1 data-i18n="favorites">Favorites</h1><p data-i18n="favoritesSub">Your most important documents.</p></div></div>
+        <div id="favoritesGrid" class="doc-grid"></div>
+      </section>
+
+      <section class="page" id="page-categories">
+        <div class="section-head page-heading"><div><h1 data-i18n="categories">Categories</h1><p data-i18n="categoriesSub">Create and organise collections your way.</p></div><button class="btn primary" id="addCategoryBtn">＋ <span data-i18n="newCategory">New category</span></button></div>
+        <div id="categoriesGrid" class="category-grid large"></div>
+      </section>
+
+      <section class="page" id="page-trash">
+        <div class="section-head page-heading"><div><h1 data-i18n="recycleBin">Recycle bin</h1><p data-i18n="trashSub">Deleted documents can be restored or permanently removed.</p></div></div>
+        <div id="trashGrid" class="doc-grid"></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><h1 data-i18n="settings">Settings</h1><p data-i18n="settingsSub">Manage your account and preferences.</p></div>
+        <div class="settings-grid">
+          <article class="panel"><h2 data-i18n="preferences">Preferences</h2><label data-i18n="language">Language</label><select id="languageSelect"><option value="en">English</option><option value="bn">বাংলা</option></select><label data-i18n="appearance">Appearance</label><select id="appearanceSelect"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></article>
+          <article class="panel"><h2 data-i18n="security">Security</h2><p class="muted" data-i18n="securityText">Your files are stored in a private cloud bucket. Access is restricted by your signed-in account and database policies.</p><button class="btn secondary" id="resetPassword" data-i18n="resetPassword">Send password reset email</button><button class="btn danger-outline" id="signOut" data-i18n="signOut">Sign out</button></article>
+          <article class="panel"><h2 data-i18n="backup">Backup</h2><p class="muted" data-i18n="backupText">Cloud storage keeps your files online. Configure provider-level backups and periodically export important files for an independent copy.</p><span class="status-pill">● <span data-i18n="privateStorage">Private storage</span></span></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" multiple hidden>
+  <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+
+  <dialog id="uploadDialog" class="modal">
+    <form method="dialog" class="modal-head"><div><h2 data-i18n="addDocument">Add document</h2><p data-i18n="uploadSub">Upload a file or capture a document with your camera.</p></div><button class="icon-btn close-btn" value="cancel">×</button></form>
+    <div class="upload-options"><button class="upload-choice" id="chooseFile"><span>↑</span><strong data-i18n="chooseFiles">Choose files</strong><small data-i18n="chooseFilesSub">PDF, images and common documents</small></button><button class="upload-choice" id="takePhoto"><span>▣</span><strong data-i18n="useCamera">Use camera</strong><small data-i18n="cameraSub">Take a document photo on your phone</small></button></div>
+    <div id="uploadFields" class="upload-fields hidden"><label data-i18n="documentTitle">Document title</label><input id="docTitle" placeholder="e.g. National ID — Front"><label data-i18n="category">Category</label><select id="docCategory"></select><label data-i18n="expiryDate">Expiry date (optional)</label><input id="docExpiry" type="date"><label data-i18n="notes">Notes (optional)</label><textarea id="docNotes" rows="2"></textarea><p id="selectedFiles" class="tiny muted"></p><button class="btn primary full" id="saveUpload" type="button" data-i18n="saveDocument">Save document</button></div>
+    <p id="uploadMessage" class="notice"></p>
+  </dialog>
+
+  <dialog id="detailDialog" class="modal detail-modal">
+    <div class="modal-head"><div><h2 id="detailTitle">Document</h2><p id="detailMeta" class="muted"></p></div><button class="icon-btn" id="closeDetail">×</button></div>
+    <div id="detailPreview" class="preview-area"></div>
+    <div class="detail-actions"><button class="btn secondary" id="downloadDoc">↓ <span data-i18n="download">Download</span></button><button class="btn secondary" id="editDoc">✎ <span data-i18n="edit">Edit</span></button><button class="btn secondary" id="favoriteDoc">☆ <span data-i18n="favorite">Favorite</span></button><button class="btn danger-outline" id="deleteDoc" data-i18n="moveToTrash">Move to trash</button></div>
+    <div id="editFields" class="edit-fields hidden"><label data-i18n="documentTitle">Document title</label><input id="editTitle"><label data-i18n="category">Category</label><select id="editCategory"></select><label data-i18n="expiryDate">Expiry date</label><input id="editExpiry" type="date"><label data-i18n="notes">Notes</label><textarea id="editNotes" rows="2"></textarea><button class="btn primary" id="saveEdit" data-i18n="saveChanges">Save changes</button></div>
+  </dialog>
+
+  <dialog id="categoryDialog" class="modal small-modal">
+    <form method="dialog" class="modal-head"><h2 id="categoryDialogTitle">New category</h2><button class="icon-btn" value="cancel">×</button></form>
+    <label data-i18n="categoryName">Category name</label><input id="categoryName" maxlength="60" placeholder="e.g. Property papers">
+    <div class="modal-actions"><button class="btn secondary" id="cancelCategory" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="saveCategory" type="button" data-i18n="save">Save</button></div><p id="categoryMessage" class="notice"></p>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script src="app.js"></script>
+</body></html>
